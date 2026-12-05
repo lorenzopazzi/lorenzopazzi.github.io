@@ -10,6 +10,7 @@ portici_citta_luce.jpg | Portici | Bologna | 2026-08-21 | città, luce | Trentot
 sera-sul-lago_acqua_luce.jpg | Sera sul lago | Iseo | 2026-07-30 | acqua, luce | L'ultimo traghetto era già partito.
 campo-di-grano_campagna_luce.jpg | Campo di grano | Murge | 2026-06-18 | campagna, luce |
 scala_citta.jpg | Scala | Napoli | 2026-05-02 | città | Un palazzo dei Quartieri, alle due del pomeriggio.
+230226_nebbia_paesaggio.jpg | 230226 |  | 2026-02-23 | nebbia, paesaggio | 
 neve-sul-passo_montagna_inverno.jpg | Neve sul passo | Passo Giau | 2026-02-09 | montagna, inverno | Meno dodici. Le mani non rispondevano più.
 pontile_mare_citta.jpg | Pontile | Trieste | 2025-12-27 | mare, città | La bora aveva pulito il cielo.
 arance_citta_luce.jpg | Arance | Palermo | 2025-11-30 | città, luce |
