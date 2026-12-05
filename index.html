@@ -34,12 +34,16 @@ nav a:hover,.tags a:hover{color:var(--ink)}
 .tags small{font-size:inherit;font-variant-numeric:tabular-nums}
 .tags a[aria-current],nav a[aria-current]{color:var(--ink)}
 main{min-height:60vh}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-bottom:8px}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin-bottom:8px}
+@media(max-width:1100px){.grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:860px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* protezione leggera: niente menu del tasto destro, trascinamento o salvataggio a pressione lunga */
+img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .grid button{position:relative;border:0;padding:0;margin:0;background:var(--ph);cursor:zoom-in;aspect-ratio:1;overflow:hidden;display:block}
 .grid img{width:100%;height:100%;object-fit:cover;display:block;transition:opacity .25s ease}
 .grid button:hover img,.grid button:focus-visible img{opacity:.55}
 .grid button:focus-visible{outline-offset:-3px}
-.gt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:12px;text-align:center;font-size:13px;line-height:1.5;color:var(--ink);opacity:0;transition:opacity .25s ease;pointer-events:none}
+.gt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:8px;text-align:center;font-size:13px;line-height:1.5;color:var(--ink);opacity:0;transition:opacity .25s ease;pointer-events:none}
 .grid button:hover .gt,.grid button:focus-visible .gt{opacity:1}
 @media(hover:none){.gt{display:none}}
 .msg{color:var(--mute);max-width:60ch}
@@ -124,7 +128,7 @@ function leggiInfo(txt){
 function grid(tag){
   view=tag?order.filter(i=>photos[i].g.includes(tag)):order.slice();
   if(!view.length){main.innerHTML=`<p class="msg">Nessuna foto ancora.</p>`;return}
-  main.innerHTML=`<div class="grid">${view.map((i,k)=>{const p=photos[i];return `<button data-k="${k}" aria-label="${esc(p.t)}${p.p?", "+esc(p.p):""}"><img src="${mini(p.f)}" data-full="${src(p.f)}" alt="" loading="lazy" decoding="async"><span class="gt">${p.g.map(g=>"#"+esc(TAGS[g])).join(" ")}</span></button>`}).join("")}</div>`;
+  main.innerHTML=`<div class="grid">${view.map((i,k)=>{const p=photos[i];return `<button data-k="${k}" aria-label="${esc(p.t)}${p.p?", "+esc(p.p):""}"><img draggable="false" src="${mini(p.f)}" data-full="${src(p.f)}" alt="" loading="lazy" decoding="async"><span class="gt">${p.g.map(g=>"#"+esc(TAGS[g])).join(" ")}</span></button>`}).join("")}</div>`;
   /* se manca la miniatura usa la foto originale */
   main.querySelectorAll(".grid img").forEach(im=>im.addEventListener("error",()=>{if(im.src!==new URL(im.dataset.full,location.href).href)im.src=im.dataset.full},{once:true}));
 }
@@ -152,7 +156,7 @@ function route(){
 const lb=$("#lb");
 function show(k){
   li=(k+view.length)%view.length;const p=photos[view[li]];
-  $("#lbImg").innerHTML=`<img src="${src(p.f)}" alt="${esc(p.t)}">`;
+  $("#lbImg").innerHTML=`<img draggable="false" src="${src(p.f)}" alt="${esc(p.t)}">`;
   const dove=[p.p,p.d?fmt(p.d):""].filter(Boolean).join(", ");
   $("#lbCap").innerHTML=`<b>${esc(p.t)}</b>${dove?` <span>· ${esc(dove)}</span>`:""}${p.x?`<p>${esc(p.x)}</p>`:""}${p.g.length?`<p class="lb-tags">${p.g.map(g=>`<a href="#t-${g}">#${esc(TAGS[g])}</a>`).join("")}</p>`:""}`;
   $("#lbCount").textContent=`${li+1} di ${view.length}`;
@@ -165,6 +169,8 @@ $("#lbPrev").onclick=()=>show(li-1);
 $("#lbNext").onclick=()=>show(li+1);
 lb.addEventListener("click",e=>{if(e.target.classList.contains("lb-img"))lb.close()});
 addEventListener("keydown",e=>{if(!lb.open)return;if(e.key==="ArrowLeft")show(li-1);if(e.key==="ArrowRight")show(li+1)});
+document.addEventListener("contextmenu",e=>{if(e.target.closest("img,.grid button,.lb-img"))e.preventDefault()});
+document.addEventListener("dragstart",e=>{if(e.target.tagName==="IMG")e.preventDefault()});
 addEventListener("hashchange",()=>{route();scrollTo(0,0)});
 
 const leggi=u=>fetch(u,{cache:"no-cache"}).then(r=>r.ok?r.text():"").catch(()=>null);
