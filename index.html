@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fotografie</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/*
+  Non serve modificare questo file.
+  Le foto vanno nella cartella foto/ e si descrivono in foto.txt.
+  Nome, email e testo della pagina "info" stanno in info.txt.
+*/
+:root{color-scheme:light dark;--bg:light-dark(#fdfdfb,#121212);--ink:light-dark(#1b1b1a,#e9e8e4);--mute:light-dark(#7a7873,#8f8d88);--line:light-dark(#e6e4df,#2a2a28);--ph:light-dark(#efeee9,#1d1d1c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-x:clip;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+a{color:inherit;text-decoration-color:var(--line);text-underline-offset:3px}
+a:hover{text-decoration-color:currentColor}
+a:focus-visible,button:focus-visible{outline:2px solid var(--ink);outline-offset:3px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(5vw,18px)}
+.page{display:grid;grid-template-columns:170px minmax(0,1fr);gap:clamp(28px,4vw,56px);padding-top:clamp(32px,6vw,72px)}
+aside{position:sticky;top:clamp(32px,6vw,72px);align-self:start}
+.name{font-size:16px;font-weight:500;margin:0;line-height:1.15;letter-spacing:-.02em}
+.name a{text-decoration:none}
+nav{display:flex;flex-direction:column;margin-top:22px}
+nav a,.tags a{text-decoration:none;color:var(--mute);padding:3px 0;display:flex;justify-content:space-between;gap:10px}
+nav a:hover,.tags a:hover{color:var(--ink)}
+.tags{margin-top:28px;font-size:13px}
+.tags ul{list-style:none;margin:0;padding:0}
+.tags small{font-size:inherit;font-variant-numeric:tabular-nums}
+.tags a[aria-current],nav a[aria-current]{color:var(--ink)}
+main{min-height:60vh}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-bottom:8px}
+.grid button{position:relative;border:0;padding:0;margin:0;background:var(--ph);cursor:zoom-in;aspect-ratio:1;overflow:hidden;display:block}
+.grid img{width:100%;height:100%;object-fit:cover;display:block;transition:opacity .25s ease}
+.grid button:hover img,.grid button:focus-visible img{opacity:.55}
+.grid button:focus-visible{outline-offset:-3px}
+.gt{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:12px;text-align:center;font-size:13px;line-height:1.5;color:var(--ink);opacity:0;transition:opacity .25s ease;pointer-events:none}
+.grid button:hover .gt,.grid button:focus-visible .gt{opacity:1}
+@media(hover:none){.gt{display:none}}
+.msg{color:var(--mute);max-width:60ch}
+.about p{max-width:60ch;margin:0 0 1em}
+.about dl{display:grid;grid-template-columns:8em 1fr;gap:6px 16px;margin:28px 0 0}
+.about dt{color:var(--mute)}.about dd{margin:0}
+footer{border-top:1px solid var(--line);margin-top:24px;padding:22px 0 48px;color:var(--mute);font-size:13px}
+dialog{border:0;padding:0;max-width:100vw;max-height:100vh;width:100vw;height:100vh;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:var(--bg)}
+.lb{display:grid;grid-template-rows:auto 1fr auto;height:100%;padding:14px max(3vw,14px)}
+.lb-top{display:flex;justify-content:space-between;align-items:center;color:var(--mute);font-size:13px}
+.lb button{color:var(--mute);background:none;border:0;cursor:pointer;min-height:44px;min-width:44px;padding:0 6px}
+.lb button:hover{color:var(--ink)}
+.lb-img{display:flex;align-items:center;justify-content:center;min-height:0;padding:10px 0}
+.lb-img img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.lb-cap{text-align:center;padding-bottom:6px;max-width:62ch;margin:0 auto}
+.lb-cap b{font-weight:500}
+.lb-cap span{color:var(--mute)}
+.lb-cap p{margin:4px 0 0}
+.lb-tags a{color:var(--mute);margin:0 6px;font-size:13px;text-decoration:none}
+.lb-tags a:hover{color:var(--ink)}
+.lb-nav{display:flex;justify-content:space-between}
+@media(max-width:700px){.page{grid-template-columns:minmax(0,1fr);gap:24px}aside{position:static}nav,.tags ul{flex-direction:row;flex-wrap:wrap;display:flex;gap:2px 18px}nav a,.tags a{padding:8px 0}.tags{margin-top:16px}.tags small{display:none}}
+@media(max-width:600px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.about dl{grid-template-columns:1fr}.about dt{margin-top:8px}}
+@media(prefers-reduced-motion:no-preference){main>*{animation:in .5s ease both}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="page">
+<aside>
+  <h1 class="name"><a href="#" id="nome">&nbsp;</a></h1>
+  <nav aria-label="Principale">
+    <a href="#" data-r="">home</a>
+    <a href="#info" data-r="info">info</a>
+    <a href="#" id="mail" hidden>@</a>
+  </nav>
+  <div class="tags"><ul id="tags"></ul></div>
+</aside>
+<main id="main"></main>
+</div>
+<footer id="piede"></footer>
+</div>
+
+<dialog id="lb" aria-label="Foto ingrandita">
+  <div class="lb">
+    <div class="lb-top"><span id="lbCount"></span><button id="lbClose" aria-label="Chiudi">chiudi ✕</button></div>
+    <div class="lb-img" id="lbImg"></div>
+    <div>
+      <div class="lb-cap" id="lbCap"></div>
+      <div class="lb-nav"><button id="lbPrev">← precedente</button><button id="lbNext">successiva →</button></div>
+    </div>
+  </div>
+</dialog>
+
+<script>
+{
+const $=s=>document.querySelector(s),main=$("#main");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const slug=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const fmt=d=>{const t=new Date(d+"T12:00");return isNaN(t)?d:t.toLocaleDateString("it-IT",{day:"numeric",month:"long",year:"numeric"})};
+const src=f=>"foto/"+encodeURI(f);
+const mini=f=>"foto/mini/"+encodeURI(f.replace(/\.[^.]+$/,"")+".jpg");
+
+let photos=[],order=[],view=[],TAGS={},info={nome:"",email:"",testo:""},li=0;
+
+/* foto.txt: file | titolo | luogo | data | tag, tag | didascalia */
+function leggiFoto(txt){
+  return txt.split(/\r?\n/).filter(r=>r.trim()&&!r.trim().startsWith("#")).map(r=>{
+    const [f="",t="",p="",d="",g="",...x]=r.split("|").map(c=>c.trim());
+    const tags=g.split(",").map(s=>s.trim()).filter(Boolean);
+    return {f,t:t||f,p,d,x:x.join("|").trim(),g:tags.map(slug),gl:tags};
+  }).filter(p=>p.f);
+}
+/* info.txt: righe "chiave: valore" in cima, poi una riga vuota, poi il testo */
+function leggiInfo(txt){
+  const righe=txt.split(/\r?\n/);let i=0;
+  for(;i<righe.length&&righe[i].trim();i++){const m=righe[i].match(/^\s*([^:]+):\s*(.*)$/);if(m)info[m[1].trim().toLowerCase()]=m[2].trim()}
+  info.testo=righe.slice(i).join("\n").trim();
+}
+
+function grid(tag){
+  view=tag?order.filter(i=>photos[i].g.includes(tag)):order.slice();
+  if(!view.length){main.innerHTML=`<p class="msg">Nessuna foto ancora.</p>`;return}
+  main.innerHTML=`<div class="grid">${view.map((i,k)=>{const p=photos[i];return `<button data-k="${k}" aria-label="${esc(p.t)}${p.p?", "+esc(p.p):""}"><img src="${mini(p.f)}" data-full="${src(p.f)}" alt="" loading="lazy" decoding="async"><span class="gt">${p.g.map(g=>"#"+esc(TAGS[g])).join(" ")}</span></button>`}).join("")}</div>`;
+  /* se manca la miniatura usa la foto originale */
+  main.querySelectorAll(".grid img").forEach(im=>im.addEventListener("error",()=>{if(im.src!==new URL(im.dataset.full,location.href).href)im.src=im.dataset.full},{once:true}));
+}
+function tagList(){
+  const n={};photos.forEach(p=>p.g.forEach((g,j)=>{TAGS[g]??=p.gl[j].toLowerCase();n[g]=(n[g]||0)+1}));
+  $("#tags").innerHTML=Object.keys(TAGS).sort((a,b)=>TAGS[a].localeCompare(TAGS[b],"it")).map(id=>`<li><a href="#t-${id}" data-r="t-${id}">#${esc(TAGS[id])} <small>${n[id]}</small></a></li>`).join("");
+}
+function about(){
+  const blocchi=info.testo.split(/\n\s*\n/).filter(Boolean);
+  const link=v=>/^https?:\/\//.test(v)?`<a href="${esc(v)}">${esc(v.replace(/^https?:\/\/(www\.)?/,""))}</a>`:esc(v);
+  main.innerHTML=`<section class="about">${blocchi.map(b=>{
+    const r=b.split("\n");
+    if(r.every(x=>/^[^:]{1,24}:\s/.test(x)))return `<dl>${r.map(x=>{const k=x.indexOf(":");return `<dt>${esc(x.slice(0,k))}</dt><dd>${link(x.slice(k+1).trim())}</dd>`}).join("")}</dl>`;
+    return `<p>${esc(b).replace(/\n/g,"<br>")}</p>`;
+  }).join("")}</section>`;
+  if(info.email){const r=`<dt>Email</dt><dd><a href="mailto:${esc(info.email)}">${esc(info.email)}</a></dd>`,dls=main.querySelectorAll(".about dl");dls.length?dls[dls.length-1].insertAdjacentHTML("beforeend",r):main.querySelector(".about").insertAdjacentHTML("beforeend",`<dl>${r}</dl>`)}
+}
+function route(){
+  const h=location.hash.slice(1);
+  const tag=h.startsWith("t-")&&TAGS[h.slice(2)]?h.slice(2):"",cur=h==="info"?"info":tag?"t-"+tag:"";
+  document.querySelectorAll("nav a,.tags a").forEach(a=>a.dataset.r===cur?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
+  if(cur==="info")about();else grid(tag);
+}
+
+const lb=$("#lb");
+function show(k){
+  li=(k+view.length)%view.length;const p=photos[view[li]];
+  $("#lbImg").innerHTML=`<img src="${src(p.f)}" alt="${esc(p.t)}">`;
+  const dove=[p.p,p.d?fmt(p.d):""].filter(Boolean).join(", ");
+  $("#lbCap").innerHTML=`<b>${esc(p.t)}</b>${dove?` <span>· ${esc(dove)}</span>`:""}${p.x?`<p>${esc(p.x)}</p>`:""}${p.g.length?`<p class="lb-tags">${p.g.map(g=>`<a href="#t-${g}">#${esc(TAGS[g])}</a>`).join("")}</p>`:""}`;
+  $("#lbCount").textContent=`${li+1} di ${view.length}`;
+  const pre=photos[view[(li+1)%view.length]];if(pre)new Image().src=src(pre.f);
+}
+main.addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(!b)return;show(+b.dataset.k);try{lb.showModal()}catch(_){lb.setAttribute("open","")}});
+$("#lbClose").onclick=()=>lb.close();
+$("#lbCap").addEventListener("click",e=>{if(e.target.closest("a"))lb.close()});
+$("#lbPrev").onclick=()=>show(li-1);
+$("#lbNext").onclick=()=>show(li+1);
+lb.addEventListener("click",e=>{if(e.target.classList.contains("lb-img"))lb.close()});
+addEventListener("keydown",e=>{if(!lb.open)return;if(e.key==="ArrowLeft")show(li-1);if(e.key==="ArrowRight")show(li+1)});
+addEventListener("hashchange",()=>{route();scrollTo(0,0)});
+
+const leggi=u=>fetch(u,{cache:"no-cache"}).then(r=>r.ok?r.text():"").catch(()=>null);
+Promise.all([leggi("foto.txt"),leggi("info.txt")]).then(([f,i])=>{
+  if(f===null){main.innerHTML=`<p class="msg">Non riesco a leggere foto.txt. Se hai aperto index.html con un doppio clic, il browser blocca la lettura dei file: apri il sito dal suo indirizzo online, oppure vedi LEGGIMI per l'anteprima sul computer.</p>`;return}
+  if(i)leggiInfo(i);
+  photos=leggiFoto(f||"");
+  order=[...photos.keys()];
+  for(let k=order.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[order[k],order[j]]=[order[j],order[k]]}
+  if(info.nome){$("#nome").textContent=info.nome;document.title=info.nome+" · fotografie"}
+  if(info.email){const m=$("#mail");m.href="mailto:"+info.email;m.title=info.email;m.setAttribute("aria-label","Scrivimi una mail: "+info.email);m.hidden=false}
+  $("#piede").textContent=`© ${new Date().getFullYear()} ${info.nome}`.trim();
+  tagList();route();
+});
+}
+</script>
+</body>
+</html>
