@@ -7,8 +7,8 @@ Cosa fa:
   2. per ogni foto nuova aggiunge una riga a foto.txt, prendendo
        - titolo e parole chiave scritti da Lightroom dentro il file
          (metadati XMP), se ci sono
-       - altrimenti titolo e tag dal nome del file:  titolo-della-foto_tag1_tag2.jpg
        - la data dai dati della foto (EXIF), o dalla data del file
+  2b. rinomina in minuscolo i file con lettere maiuscole (IMG_01.JPG -> img_01.jpg)
   3. toglie da foto.txt le righe di foto che non esistono più
   4. crea le miniature per la griglia in foto/mini/ (serve Pillow)
 
@@ -115,15 +115,6 @@ def pulisci(testo):
     return " ".join(str(testo).replace("|", "/").split())
 
 
-def da_nome(nome_file):
-    base = os.path.splitext(nome_file)[0]
-    parti = [p for p in base.split("_") if p]
-    titolo = parti[0].replace("-", " ").strip() if parti else base
-    titolo = titolo[:1].upper() + titolo[1:]
-    tag = [p.replace("-", " ").lower() for p in parti[1:] if not p.isdigit()]  # "DSC_1234" non diventa un tag
-    return titolo, tag
-
-
 def miniatura(nome_file):
     if not Image:
         return False
@@ -150,18 +141,32 @@ def data_di(riga):
 def main():
     if not os.path.isdir(CARTELLA):
         sys.exit("Non trovo la cartella foto/ accanto a questo file.")
+    intestazione, righe = leggi_elenco()
+
+    # niente maiuscole nei nomi dei file
+    rinominati = []
+    for f in os.listdir(CARTELLA):
+        if f.lower().endswith(ESTENSIONI) and f != f.lower():
+            nuovo = f.lower()
+            if os.path.exists(os.path.join(CARTELLA, nuovo)):
+                print(f"Non rinomino {f}: esiste già {nuovo}")
+                continue
+            os.rename(os.path.join(CARTELLA, f), os.path.join(CARTELLA, nuovo))
+            if f in righe:
+                righe[nuovo] = nuovo + righe.pop(f)[len(f):]
+            rinominati.append(f"{f} -> {nuovo}")
+
     file_foto = sorted(f for f in os.listdir(CARTELLA)
                        if f.lower().endswith(ESTENSIONI) and not f.startswith("."))
-    intestazione, righe = leggi_elenco()
 
     nuove = [f for f in file_foto if f not in righe]
     sparite = [f for f in righe if f not in file_foto]
     for f in nuove:
         percorso = os.path.join(CARTELLA, f)
-        titolo, tag = da_nome(f)
+        # il nome del file non conta: titolo e tag arrivano solo da Lightroom
         m = metadati(percorso)
-        titolo = m.get("titolo") or titolo
-        tag = m.get("tag") or tag
+        titolo = m.get("titolo", "")
+        tag = m.get("tag", [])
         data = m.get("data") or data_foto(percorso)
         tag = [pulisci(t).replace(",", " ") for t in tag]
         # luogo e didascalia restano vuoti: se servono si scrivono a mano in foto.txt
@@ -188,6 +193,8 @@ def main():
                 os.remove(os.path.join(MINI, m))
 
     print(f"Foto in cartella: {len(file_foto)}")
+    if rinominati:
+        print("Rinominati in minuscolo: " + ", ".join(rinominati))
     print(f"Aggiunte a foto.txt: {len(nuove)}" + (" (" + ", ".join(nuove) + ")" if nuove else ""))
     print(f"Tolte da foto.txt: {len(sparite)}" + (" (" + ", ".join(sparite) + ")" if sparite else ""))
     if Image:
