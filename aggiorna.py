@@ -5,8 +5,8 @@ aggiorna.py: tiene aggiornato foto.txt e le miniature.
 Cosa fa:
   1. guarda le immagini nella cartella foto/
   2. per ogni foto nuova aggiunge una riga a foto.txt, prendendo
-       - titolo, didascalia, luogo e parole chiave scritti da Lightroom
-         dentro il file (metadati XMP/IPTC), se ci sono
+       - titolo e parole chiave scritti da Lightroom dentro il file
+         (metadati XMP), se ci sono
        - altrimenti titolo e tag dal nome del file:  titolo-della-foto_tag1_tag2.jpg
        - la data dai dati della foto (EXIF), o dalla data del file
   3. toglie da foto.txt le righe di foto che non esistono più
@@ -164,8 +164,8 @@ def main():
         tag = m.get("tag") or tag
         data = m.get("data") or data_foto(percorso)
         tag = [pulisci(t).replace(",", " ") for t in tag]
-        righe[f] = (f"{f} | {pulisci(titolo)} | {pulisci(m.get('luogo', ''))} | {data} | "
-                    f"{', '.join(tag)} | {pulisci(m.get('didascalia', ''))}")
+        # luogo e didascalia restano vuoti: se servono si scrivono a mano in foto.txt
+        righe[f] = f"{f} | {pulisci(titolo)} |  | {data} | {', '.join(tag)} | "
     for f in sparite:
         del righe[f]
 
