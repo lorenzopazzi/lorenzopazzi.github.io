@@ -5,7 +5,9 @@ aggiorna.py: tiene aggiornato foto.txt e le miniature.
 Cosa fa:
   1. guarda le immagini nella cartella foto/
   2. per ogni foto nuova aggiunge una riga a foto.txt, prendendo
-       - titolo e tag dal nome del file:  titolo-della-foto_tag1_tag2.jpg
+       - titolo, didascalia, luogo e parole chiave scritti da Lightroom
+         dentro il file (metadati XMP/IPTC), se ci sono
+       - altrimenti titolo e tag dal nome del file:  titolo-della-foto_tag1_tag2.jpg
        - la data dai dati della foto (EXIF), o dalla data del file
   3. toglie da foto.txt le righe di foto che non esistono più
   4. crea le miniature per la griglia in foto/mini/ (serve Pillow)
@@ -15,6 +17,7 @@ Le righe che hai già scritto o corretto a mano non vengono mai toccate.
 Uso:  python3 aggiorna.py
 """
 import os, re, sys, datetime
+import xml.etree.ElementTree as ET
 
 QUI = os.path.dirname(os.path.abspath(__file__))
 CARTELLA = os.path.join(QUI, "foto")
@@ -59,12 +62,65 @@ def data_foto(percorso):
     return datetime.date.fromtimestamp(os.path.getmtime(percorso)).isoformat()
 
 
+NS = {
+    "rdf": "http://www.w3.org/1999/02/22-rdf-syntax-ns#",
+    "dc": "http://purl.org/dc/elements/1.1/",
+    "photoshop": "http://ns.adobe.com/photoshop/1.0/",
+    "Iptc4xmpCore": "http://iptc.org/std/Iptc4xmpCore/1.0/xmlns/",
+    "xmp": "http://ns.adobe.com/xap/1.0/",
+}
+
+
+def metadati(percorso):
+    """Legge titolo, didascalia, luogo, data e parole chiave scritti da Lightroom nel file."""
+    try:
+        with open(percorso, "rb") as f:
+            dati = f.read()
+        a = dati.find(b"<x:xmpmeta")
+        b = dati.find(b"</x:xmpmeta>", a)
+        if a < 0 or b < 0:
+            return {}
+        radice = ET.fromstring(dati[a:b + len(b"</x:xmpmeta>")].decode("utf-8", "replace"))
+    except Exception:
+        return {}
+
+    def campo(nome):
+        prefisso, locale = nome.split(":")
+        chiave = "{%s}%s" % (NS[prefisso], locale)
+        for d in radice.iter("{%s}Description" % NS["rdf"]):
+            if d.get(chiave):
+                return d.get(chiave).strip()
+            el = d.find(nome, NS)
+            if el is not None:
+                li = el.find(".//rdf:li", NS)
+                testo = (li.text if li is not None else el.text) or ""
+                if testo.strip():
+                    return testo.strip()
+        return ""
+
+    tag = []
+    for el in radice.iter("{%s}subject" % NS["dc"]):
+        tag += [li.text.strip().lower() for li in el.iter("{%s}li" % NS["rdf"]) if li.text and li.text.strip()]
+    data = campo("photoshop:DateCreated") or campo("xmp:CreateDate")
+    luogo = (campo("Iptc4xmpCore:Location") or campo("photoshop:City")
+             or campo("photoshop:State") or campo("photoshop:Country"))
+    if campo("Iptc4xmpCore:Location") and campo("photoshop:City"):
+        luogo = campo("Iptc4xmpCore:Location") + ", " + campo("photoshop:City")
+    return {"titolo": campo("dc:title"), "didascalia": campo("dc:description"),
+            "luogo": luogo, "data": data[:10] if re.match(r"\d{4}-\d{2}-\d{2}", data) else "",
+            "tag": list(dict.fromkeys(tag))}
+
+
+def pulisci(testo):
+    return " ".join(str(testo).replace("|", "/").split())
+
+
 def da_nome(nome_file):
     base = os.path.splitext(nome_file)[0]
     parti = [p for p in base.split("_") if p]
     titolo = parti[0].replace("-", " ").strip() if parti else base
     titolo = titolo[:1].upper() + titolo[1:]
-    tag = [p.replace("-", " ").lower() for p in parti[1:]]
+    tag = [p.replace("-", " ").lower() for p in parti[1:] if not p.isdigit()]  # "DSC_1234" non diventa un tag
     return titolo, tag
 
 
@@ -101,8 +157,15 @@ def main():
     nuove = [f for f in file_foto if f not in righe]
     sparite = [f for f in righe if f not in file_foto]
     for f in nuove:
+        percorso = os.path.join(CARTELLA, f)
         titolo, tag = da_nome(f)
-        righe[f] = f"{f} | {titolo} |  | {data_foto(os.path.join(CARTELLA, f))} | {', '.join(tag)} | "
+        m = metadati(percorso)
+        titolo = m.get("titolo") or titolo
+        tag = m.get("tag") or tag
+        data = m.get("data") or data_foto(percorso)
+        tag = [pulisci(t).replace(",", " ") for t in tag]
+        righe[f] = (f"{f} | {pulisci(titolo)} | {pulisci(m.get('luogo', ''))} | {data} | "
+                    f"{', '.join(tag)} | {pulisci(m.get('didascalia', ''))}")
     for f in sparite:
         del righe[f]
 

@@ -79,6 +79,35 @@ Per aggiungere foto:
 
 ---
 
+## Esportare da Lightroom con i tag
+
+`aggiorna.py` legge direttamente dentro i JPG le informazioni che Lightroom ci scrive. Così non serve mettere i tag nel nome del file:
+
+| In Lightroom | Sul sito |
+|---|---|
+| Parole chiave | tag |
+| Titolo | titolo |
+| Didascalia | didascalia |
+| Località e Città (pannello Metadati, IPTC) | luogo |
+| Data di scatto | data |
+
+Nella finestra **Esporta** controlla queste impostazioni:
+
+- **Denominazione file:** va bene il nome che preferisci. Il titolo arriva comunque dai metadati.
+- **Dimensionamento immagine:** "Ridimensiona", lato lungo 2000–2500 pixel.
+- **Impostazioni file:** JPEG, qualità 80–85.
+- **Metadati:** "Includi: Tutti i metadati", oppure "Tutti eccetto le informazioni sulla fotocamera e su Camera Raw".
+  - Togli la spunta da **"Rimuovi informazioni sulla località"** se vuoi il luogo sul sito.
+  - Togli la spunta da **"Scrivi parole chiave come gerarchia Lightroom"**.
+
+Salva queste impostazioni come **predefinito di esportazione**, così ogni volta ti basta un clic.
+
+Una parola chiave che non vuoi sul sito, per esempio il nome di una persona, si esclude in Lightroom: fai doppio clic sulla parola chiave e togli la spunta da **"Includi in esportazione"**.
+
+Se una foto non ha parole chiave, `aggiorna.py` usa i tag scritti nel nome del file, come prima.
+
+Le righe già presenti in `foto.txt` non vengono mai riscritte. Se cambi le parole chiave in Lightroom e riesporti una foto, cancella la sua riga da `foto.txt`: alla prossima esecuzione viene ricreata con i dati nuovi.
+
 ## Lanciare `aggiorna.py` sul tuo computer
 
 Serve solo per la strada B, o se vuoi vedere le modifiche prima di caricarle.
