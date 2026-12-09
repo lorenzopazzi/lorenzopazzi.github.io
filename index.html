@@ -79,7 +79,6 @@ dialog::backdrop{background:var(--bg)}
   <nav aria-label="Principale">
     <a href="#" data-r="">home</a>
     <a href="#info" data-r="info">info</a>
-    <a href="#" id="mail" hidden>@</a>
   </nav>
   <div class="tags"><ul id="tags"></ul></div>
 </aside>
@@ -181,7 +180,6 @@ Promise.all([leggi("foto.txt"),leggi("info.txt")]).then(([f,i])=>{
   order=[...photos.keys()];
   for(let k=order.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[order[k],order[j]]=[order[j],order[k]]}
   if(info.nome){$("#nome").textContent=info.nome;document.title=info.nome+" · fotografie"}
-  if(info.email){const m=$("#mail");m.href="mailto:"+info.email;m.title=info.email;m.setAttribute("aria-label","Scrivimi una mail: "+info.email);m.hidden=false}
   $("#piede").textContent=`© ${new Date().getFullYear()} ${info.nome}`.trim();
   tagList();route();
 });

@@ -139,8 +139,7 @@ def data_di(riga):
 
 
 def main():
-    if not os.path.isdir(CARTELLA):
-        sys.exit("Non trovo la cartella foto/ accanto a questo file.")
+    os.makedirs(CARTELLA, exist_ok=True)  # se la cartella non c'è, vuol dire nessuna foto
     intestazione, righe = leggi_elenco()
 
     # niente maiuscole nei nomi dei file
