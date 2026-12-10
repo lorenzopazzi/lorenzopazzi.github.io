@@ -36,6 +36,7 @@ nav a:hover,.tags a:hover{color:var(--ink)}
 .tags{margin-top:28px;font-size:13px}
 .tags ul{list-style:none;margin:0;padding:0}
 .tags small{font-size:inherit;font-variant-numeric:tabular-nums}
+nav small{font-size:15px;line-height:1;color:var(--mute)}
 .tags a[aria-current],nav a[aria-current]{color:var(--ink)}
 main{min-height:60vh}
 .grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin-bottom:8px}
@@ -88,7 +89,7 @@ dialog,dialog *,.grid button{touch-action:manipulation}
 <aside>
   <h1 class="name"><a href="#" id="nome">&nbsp;</a></h1>
   <nav aria-label="Principale">
-    <a href="#" data-r="">all</a>
+    <a href="#" data-r="" title="rimescola le foto">all <small>↻</small></a>
     <a href="#info" data-r="info">info</a>
   </nav>
   <div class="tags"><ul id="tags"></ul></div>
