@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Fotografie</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap">
@@ -12,8 +12,12 @@
   Le foto vanno nella cartella foto/ e si descrivono in foto.txt.
   Nome, email e testo della pagina "info" stanno in info.txt.
 */
-:root{color-scheme:light dark;--bg:light-dark(#fdfdfb,#121212);--ink:light-dark(#1b1b1a,#e9e8e4);--mute:light-dark(#7a7873,#8f8d88);--line:light-dark(#e6e4df,#2a2a28);--ph:light-dark(#efeee9,#1d1d1c)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light dark;--bg:#fdfdfb;--ink:#1b1b1a;--mute:#7a7873;--line:#e6e4df;--ph:#efeee9}
+@media(prefers-color-scheme:dark){:root{--bg:#121212;--ink:#e9e8e4;--mute:#8f8d88;--line:#2a2a28;--ph:#1d1d1c}}
+:root[data-theme=light]{color-scheme:light;--bg:#fdfdfb;--ink:#1b1b1a;--mute:#7a7873;--line:#e6e4df;--ph:#efeee9}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#e9e8e4;--mute:#8f8d88;--line:#2a2a28;--ph:#1d1d1c}
+html{background:var(--bg)}
+html.lb-open,html.lb-open body{overflow:hidden}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 "JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-x:clip;-webkit-font-smoothing:antialiased}
@@ -51,9 +55,10 @@ img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none;-webkit-tou
 .about dl{display:grid;grid-template-columns:8em 1fr;gap:6px 16px;margin:28px 0 0}
 .about dt{color:var(--mute)}.about dd{margin:0}
 footer{border-top:1px solid var(--line);margin-top:24px;padding:22px 0 48px;color:var(--mute);font-size:13px}
-dialog{border:0;padding:0;max-width:100vw;max-height:100vh;width:100vw;height:100vh;background:var(--bg);color:var(--ink)}
+/* foto ingrandita: copre tutto lo schermo, anche su iPhone (barre di Safari e tacca comprese) */
+dialog{position:fixed;inset:0;margin:0;border:0;padding:0;width:auto;max-width:none;height:auto;max-height:none;background:var(--bg);color:var(--ink);overflow:hidden}
 dialog::backdrop{background:var(--bg)}
-.lb{display:grid;grid-template-rows:auto 1fr auto;height:100%;padding:14px max(3vw,14px)}
+.lb{display:grid;grid-template-rows:auto minmax(0,1fr) auto;height:100vh;height:100svh;padding:max(10px,env(safe-area-inset-top)) max(3vw,14px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) max(3vw,14px,env(safe-area-inset-left));outline:none}
 .lb-top{display:flex;justify-content:space-between;align-items:center;color:var(--mute);font-size:13px}
 .lb button{color:var(--mute);background:none;border:0;cursor:pointer;min-height:44px;min-width:44px;padding:0 6px}
 .lb button:hover{color:var(--ink)}
@@ -88,7 +93,7 @@ dialog::backdrop{background:var(--bg)}
 </div>
 
 <dialog id="lb" aria-label="Foto ingrandita">
-  <div class="lb">
+  <div class="lb" tabindex="-1">
     <div class="lb-top"><span id="lbCount"></span><button id="lbClose" aria-label="Chiudi">chiudi ✕</button></div>
     <div class="lb-img" id="lbImg"></div>
     <div>
@@ -164,7 +169,12 @@ function show(k){
   $("#lbCount").textContent=`${li+1} di ${view.length}`;
   const pre=photos[view[(li+1)%view.length]];if(pre)new Image().src=src(pre.f);
 }
-main.addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(!b)return;show(+b.dataset.k);try{lb.showModal()}catch(_){lb.setAttribute("open","")}});
+main.addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(!b)return;show(+b.dataset.k);try{lb.showModal()}catch(_){lb.setAttribute("open","")}document.documentElement.classList.add("lb-open");lb.querySelector(".lb").focus()});
+lb.addEventListener("close",()=>document.documentElement.classList.remove("lb-open"));
+/* sul telefono: scorri a sinistra o a destra per cambiare foto */
+{let x0=null,y0=0;const z=$("#lbImg");
+z.addEventListener("touchstart",e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+z.addEventListener("touchend",e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy))show(li+(dx<0?1:-1))});}
 $("#lbClose").onclick=()=>lb.close();
 $("#lbCap").addEventListener("click",e=>{if(e.target.closest("a"))lb.close()});
 $("#lbPrev").onclick=()=>show(li-1);
