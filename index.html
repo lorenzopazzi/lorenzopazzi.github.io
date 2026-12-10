@@ -79,6 +79,8 @@ dialog,dialog *,.grid button{touch-action:manipulation}
 @media(max-width:600px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.about dl{grid-template-columns:1fr}.about dt{margin-top:8px}}
 @media(prefers-reduced-motion:no-preference){main>*{animation:in .5s ease both}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
 </style>
+<!-- statistiche delle visite (GoatCounter, senza cookie): https://lorenzopazzi.goatcounter.com -->
+<script data-goatcounter="https://lorenzopazzi.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -110,6 +112,8 @@ dialog,dialog *,.grid button{touch-action:manipulation}
 <script>
 {
 const $=s=>document.querySelector(s),main=$("#main");
+/* conta su GoatCounter: tag cliccati, pagina info e foto aperte */
+const conta=(path,title,event=true)=>{try{if(window.goatcounter&&goatcounter.count)goatcounter.count({path,title,event})}catch(_){}};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const slug=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
 const fmt=d=>{const t=new Date(d+"T12:00");return isNaN(t)?d:t.toLocaleDateString("it-IT",{day:"numeric",month:"long",year:"numeric"})};
@@ -162,6 +166,7 @@ function route(){
   const tag=h.startsWith("t-")&&TAGS[h.slice(2)]?h.slice(2):"",cur=h==="info"?"info":tag?"t-"+tag:"";
   document.querySelectorAll("nav a,.tags a").forEach(a=>a.dataset.r===cur?a.setAttribute("aria-current","page"):a.removeAttribute("aria-current"));
   if(cur==="info")about();else grid(tag);
+  if(cur==="info")conta("info","info");else if(tag)conta("tag/"+tag,"#"+TAGS[tag]);
 }
 
 const lb=$("#lb");
@@ -172,6 +177,7 @@ function show(k){
   /* il titolo non viene mai mostrato: solo luogo, data e tag */
   $("#lbCap").innerHTML=`${dove?`<span>${esc(dove)}</span>`:""}${p.x?`<p>${esc(p.x)}</p>`:""}${p.g.length?`<p class="lb-tags">${p.g.map(g=>`<a href="#t-${g}">#${esc(TAGS[g])}</a>`).join("")}</p>`:""}`;
   $("#lbCount").textContent=`${li+1} di ${view.length}`;
+  conta("foto/"+p.f,p.f);
   const pre=photos[view[(li+1)%view.length]];if(pre)new Image().src=src(pre.f);
 }
 main.addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(!b)return;show(+b.dataset.k);try{lb.showModal()}catch(_){lb.setAttribute("open","")}document.documentElement.classList.add("lb-open");lb.querySelector(".lb").focus()});
