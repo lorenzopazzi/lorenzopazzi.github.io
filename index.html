@@ -139,7 +139,7 @@ function grid(tag){
   mescola();
   view=tag?order.filter(i=>photos[i].g.includes(tag)):order.slice();
   if(!view.length){main.innerHTML=`<p class="msg">Nessuna foto ancora.</p>`;return}
-  main.innerHTML=`<div class="grid">${view.map((i,k)=>{const p=photos[i];return `<button data-k="${k}" aria-label="${esc(p.t||"Foto")}${p.p?", "+esc(p.p):""}"><img draggable="false" src="${mini(p.f)}" data-full="${src(p.f)}" alt="" loading="lazy" decoding="async"><span class="gt">${p.g.map(g=>"#"+esc(TAGS[g])).join(" ")}</span></button>`}).join("")}</div>`;
+  main.innerHTML=`<div class="grid">${view.map((i,k)=>{const p=photos[i];return `<button data-k="${k}" aria-label="Foto${p.d?" del "+esc(fmt(p.d)):""}"><img draggable="false" src="${mini(p.f)}" data-full="${src(p.f)}" alt="" loading="lazy" decoding="async"><span class="gt">${p.g.map(g=>"#"+esc(TAGS[g])).join(" ")}</span></button>`}).join("")}</div>`;
   /* se manca la miniatura usa la foto originale */
   main.querySelectorAll(".grid img").forEach(im=>im.addEventListener("error",()=>{if(im.src!==new URL(im.dataset.full,location.href).href)im.src=im.dataset.full},{once:true}));
 }
@@ -167,9 +167,10 @@ function route(){
 const lb=$("#lb");
 function show(k){
   li=(k+view.length)%view.length;const p=photos[view[li]];
-  $("#lbImg").innerHTML=`<img draggable="false" src="${src(p.f)}" alt="${esc(p.t||"Foto")}">`;
+  $("#lbImg").innerHTML=`<img draggable="false" src="${src(p.f)}" alt="Foto">`;
   const dove=[p.p,p.d?fmt(p.d):""].filter(Boolean).join(", ");
-  $("#lbCap").innerHTML=`${p.t?`<b>${esc(p.t)}</b>`:""}${dove?` <span>${p.t?"· ":""}${esc(dove)}</span>`:""}${p.x?`<p>${esc(p.x)}</p>`:""}${p.g.length?`<p class="lb-tags">${p.g.map(g=>`<a href="#t-${g}">#${esc(TAGS[g])}</a>`).join("")}</p>`:""}`;
+  /* il titolo non viene mai mostrato: solo luogo, data e tag */
+  $("#lbCap").innerHTML=`${dove?`<span>${esc(dove)}</span>`:""}${p.x?`<p>${esc(p.x)}</p>`:""}${p.g.length?`<p class="lb-tags">${p.g.map(g=>`<a href="#t-${g}">#${esc(TAGS[g])}</a>`).join("")}</p>`:""}`;
   $("#lbCount").textContent=`${li+1} di ${view.length}`;
   const pre=photos[view[(li+1)%view.length]];if(pre)new Image().src=src(pre.f);
 }
