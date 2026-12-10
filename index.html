@@ -124,7 +124,10 @@ function leggiInfo(txt){
   info.testo=righe.slice(i).join("\n").trim();
 }
 
+/* ordine casuale: nuovo a ogni caricamento e a ogni clic su "all" o su un tag */
+function mescola(){for(let k=order.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[order[k],order[j]]=[order[j],order[k]]}}
 function grid(tag){
+  mescola();
   view=tag?order.filter(i=>photos[i].g.includes(tag)):order.slice();
   if(!view.length){main.innerHTML=`<p class="msg">Nessuna foto ancora.</p>`;return}
   main.innerHTML=`<div class="grid">${view.map((i,k)=>{const p=photos[i];return `<button data-k="${k}" aria-label="${esc(p.t||"Foto")}${p.p?", "+esc(p.p):""}"><img draggable="false" src="${mini(p.f)}" data-full="${src(p.f)}" alt="" loading="lazy" decoding="async"><span class="gt">${p.g.map(g=>"#"+esc(TAGS[g])).join(" ")}</span></button>`}).join("")}</div>`;
@@ -170,6 +173,8 @@ lb.addEventListener("click",e=>{if(e.target.classList.contains("lb-img"))lb.clos
 addEventListener("keydown",e=>{if(!lb.open)return;if(e.key==="ArrowLeft")show(li-1);if(e.key==="ArrowRight")show(li+1)});
 document.addEventListener("contextmenu",e=>{if(e.target.closest("img,.grid button,.lb-img"))e.preventDefault()});
 document.addEventListener("dragstart",e=>{if(e.target.tagName==="IMG")e.preventDefault()});
+/* clic su "all" o sul nome quando si è già su "all": rimescola comunque */
+document.addEventListener("click",e=>{const a=e.target.closest('a[href="#"]');if(a&&!location.hash.slice(1)){e.preventDefault();route();scrollTo(0,0)}});
 addEventListener("hashchange",()=>{route();scrollTo(0,0)});
 
 const leggi=u=>fetch(u,{cache:"no-cache"}).then(r=>r.ok?r.text():"").catch(()=>null);
@@ -178,7 +183,6 @@ Promise.all([leggi("foto.txt"),leggi("info.txt")]).then(([f,i])=>{
   if(i)leggiInfo(i);
   photos=leggiFoto(f||"");
   order=[...photos.keys()];
-  for(let k=order.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[order[k],order[j]]=[order[j],order[k]]}
   if(info.nome){$("#nome").textContent=info.nome;document.title=info.nome+" · fotografie"}
   $("#piede").textContent=`© ${new Date().getFullYear()} ${info.nome}`.trim();
   tagList();route();
