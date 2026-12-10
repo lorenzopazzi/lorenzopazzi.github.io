@@ -1,6 +1,7 @@
 # Una riga per foto:
 # file | titolo | luogo | data (AAAA-MM-GG) | tag, separati da virgola | didascalia
 # Luogo, tag e didascalia si possono lasciare vuoti.
+080423_134728.jpg | 080423_134728 |  | 2023-04-08 | horses | 
 301012_164133.jpg | 301012_164133 |  | 2012-10-30 | roma, street | 
 271012_153450.jpg | 271012_153450 |  | 2012-10-27 | roma, street | 
 251012_173708.jpg | 251012_173708 |  | 2012-10-25 | roma, street | 
