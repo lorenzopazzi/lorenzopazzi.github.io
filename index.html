@@ -71,6 +71,10 @@ dialog::backdrop{background:var(--bg)}
 .lb-tags a{color:var(--mute);margin:0 6px;font-size:13px;text-decoration:none}
 .lb-tags a:hover{color:var(--ink)}
 .lb-nav{display:flex;justify-content:space-between}
+/* niente zoom da doppio tocco quando si tocca in fretta */
+dialog,dialog *,.grid button{touch-action:manipulation}
+/* sul telefono si cambia foto scorrendo: i pulsanti servono solo con mouse e tastiera */
+@media(hover:none) and (pointer:coarse){.lb-nav{display:none}}
 @media(max-width:700px){.page{grid-template-columns:minmax(0,1fr);gap:24px}aside{position:static}nav,.tags ul{flex-direction:row;flex-wrap:wrap;display:flex;gap:2px 18px}nav a,.tags a{padding:8px 0}.tags{margin-top:16px}.tags small{display:none}}
 @media(max-width:600px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.about dl{grid-template-columns:1fr}.about dt{margin-top:8px}}
 @media(prefers-reduced-motion:no-preference){main>*{animation:in .5s ease both}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
